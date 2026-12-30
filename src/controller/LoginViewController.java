@@ -45,7 +45,7 @@ public class LoginViewController {
                     Stage stage = (Stage) loginButton.getScene().getWindow();
                     Scene scene = new Scene(root, 900, 700);
                     Espaco.aplicar(scene);
-                    stage.setScene(scene); // Aumentei a altura para 700
+                    stage.setScene(scene);
                     stage.show();
                 } catch (IOException e) {
                     e.printStackTrace();
