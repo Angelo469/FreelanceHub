@@ -2,16 +2,20 @@ package controller;
 
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.scene.control.*;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.*;
+import javafx.scene.input.KeyCode;
 import javafx.stage.Stage;
 import model.Freelancer;
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.Objects;
 
 public class FreelancerViewController {
 
     private final FreelancerController controller = new FreelancerController();
+    private Integer idEmEdicao = null;
 
     @FXML private TextField nomeField;
     @FXML private TextField especialidadeField;
@@ -27,121 +31,122 @@ public class FreelancerViewController {
 
     @FXML
     public void initialize() {
-        colId.setCellValueFactory(data -> new javafx.beans.property.SimpleStringProperty(String.valueOf(data.getValue().getId())));
-        colNome.setCellValueFactory(data -> new javafx.beans.property.SimpleStringProperty(data.getValue().getNome()));
-        colEspecialidade.setCellValueFactory(data -> new javafx.beans.property.SimpleStringProperty(data.getValue().getEspecialidade()));
-        colPais.setCellValueFactory(data -> new javafx.beans.property.SimpleStringProperty(data.getValue().getPais()));
-        colTaxa.setCellValueFactory(data -> new javafx.beans.property.SimpleStringProperty(String.valueOf(data.getValue().getTaxaPorHora())));
+        colId.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(String.valueOf(d.getValue().getId())));
+        colNome.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(d.getValue().getNome()));
+        colEspecialidade.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(d.getValue().getEspecialidade()));
+        colPais.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(d.getValue().getPais()));
+        colTaxa.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(String.valueOf(d.getValue().getTaxaPorHora())));
 
         carregarTabela();
 
         tabelaFreelancer.getSelectionModel().selectedItemProperty().addListener((obs, old, novo) -> {
             if (novo != null) {
+                idEmEdicao = novo.getId();
                 nomeField.setText(novo.getNome());
                 especialidadeField.setText(novo.getEspecialidade());
                 paisField.setText(novo.getPais());
                 taxaField.setText(String.valueOf(novo.getTaxaPorHora()));
             }
         });
+
+        tabelaFreelancer.setOnKeyPressed(e -> {
+            if (e.getCode() == KeyCode.ESCAPE) limpar();
+        });
     }
 
     @FXML
     public void cadastrar() throws SQLException {
-        if (!validarCampos()) {
+        if (idEmEdicao != null) {
+            alerta("Em edição", "Clique em Atualizar ou em Limpar para cadastrar um novo.");
             return;
         }
+        if (!camposOk()) return;
 
         controller.cadastrar(
-                nomeField.getText(),
-                especialidadeField.getText(),
-                paisField.getText(),
-                Double.parseDouble(taxaField.getText())
+                nomeField.getText().trim(),
+                especialidadeField.getText().trim(),
+                paisField.getText().trim(),
+                Double.parseDouble(taxaField.getText().trim())
         );
         carregarTabela();
-        limparCampos();
+        limpar();
     }
 
     @FXML
     public void atualizar() throws SQLException {
-        Freelancer selecionado = tabelaFreelancer.getSelectionModel().getSelectedItem();
-        if (selecionado != null) {
-            controller.atualizar(new Freelancer(
-                    selecionado.getId(),
-                    nomeField.getText(),
-                    especialidadeField.getText(),
-                    paisField.getText(),
-                    Double.parseDouble(taxaField.getText())
-            ));
-            carregarTabela();
-            limparCampos();
+        if (idEmEdicao == null) {
+            alerta("Nada selecionado", "Clique em alguém na tabela primeiro.");
+            return;
         }
+        if (!camposOk()) return;
+
+        controller.atualizar(new Freelancer(
+                idEmEdicao,
+                nomeField.getText().trim(),
+                especialidadeField.getText().trim(),
+                paisField.getText().trim(),
+                Double.parseDouble(taxaField.getText().trim())
+        ));
+        carregarTabela();
+        limpar();
     }
 
     @FXML
     public void deletar() throws SQLException {
-        Freelancer selectedFreelancer = tabelaFreelancer.getSelectionModel().getSelectedItem();
-
-        if (selectedFreelancer != null) {
-            controller.deletar(selectedFreelancer.getId());
-            carregarTabela();
-        }
+        if (idEmEdicao == null) return;
+        controller.deletar(idEmEdicao);
+        carregarTabela();
+        limpar();
     }
 
-    private void carregarTabela() {
-        try {
-            tabelaFreelancer.getItems().clear();
-            tabelaFreelancer.getItems().addAll(controller.listarTodos());
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-    }
-
-    private void limparCampos() {
+    @FXML
+    public void limpar() {
+        idEmEdicao = null;
+        tabelaFreelancer.getSelectionModel().clearSelection();
         nomeField.clear();
         especialidadeField.clear();
         paisField.clear();
         taxaField.clear();
     }
 
-    private boolean validarCampos() {
-        if (nomeField.getText().isEmpty() ||
-                especialidadeField.getText().isEmpty() ||
-                paisField.getText().isEmpty() ||
-                taxaField.getText().isEmpty()) {
-            mostrarAlerta("Campos vazios", "Preencha todos os campos!");
-            return false;
-        }
-
+    private void carregarTabela() {
         try {
-            Double.parseDouble(taxaField.getText());
-        } catch (NumberFormatException e) {
-            mostrarAlerta("Taxa inválida", "Digite apenas números na taxa por hora!");
-            return false;
+            tabelaFreelancer.getItems().setAll(controller.listarTodos());
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
-
-        return true;
     }
 
-    private void mostrarAlerta(String titulo, String mensagem) {
-        Alert alert = new Alert(Alert.AlertType.ERROR);
-        alert.setTitle(titulo);
-        alert.setHeaderText(null);
-        alert.setContentText(mensagem);
-        alert.showAndWait();
+    private boolean camposOk() {
+        if (nomeField.getText().trim().isEmpty() || especialidadeField.getText().trim().isEmpty()
+                || paisField.getText().trim().isEmpty() || taxaField.getText().trim().isEmpty()) {
+            alerta("Campos vazios", "Preencha tudo.");
+            return false;
+        }
+        try {
+            Double.parseDouble(taxaField.getText().trim());
+            return true;
+        } catch (NumberFormatException e) {
+            alerta("Taxa inválida", "Use só números.");
+            return false;
+        }
+    }
+
+    private void alerta(String titulo, String msg) {
+        Alert a = new Alert(Alert.AlertType.ERROR);
+        a.setTitle(titulo);
+        a.setHeaderText(null);
+        a.setContentText(msg);
+        a.showAndWait();
     }
 
     @FXML
     public void abrirProjetosView() throws IOException {
-        FXMLLoader loader = new FXMLLoader(
-                java.util.Objects.requireNonNull(
-                        getClass().getResource("/view/ProjetoView.fxml"),
-                        "ProjetoView.fxml não encontrado"
-                )
-        );
-        javafx.scene.Parent root = loader.load();
-        javafx.stage.Stage stage = new javafx.stage.Stage();
+        FXMLLoader loader = new FXMLLoader(Objects.requireNonNull(getClass().getResource("/view/ProjetoView.fxml")));
+        Parent root = loader.load();
+        Stage stage = new Stage();
         stage.setTitle("Gerenciar Projetos");
-        javafx.scene.Scene scene = new javafx.scene.Scene(root, 1100, 700);
+        Scene scene = new Scene(root, 1100, 700);
         Espaco.aplicar(scene);
         stage.setScene(scene);
         stage.setOnCloseRequest(e -> carregarTabela());

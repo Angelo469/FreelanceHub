@@ -22,6 +22,7 @@
             <Button text="Deletar" onAction="#deletar" styleClass="perigo"/>
             <Button text="Atualizar" onAction="#atualizar" styleClass="secundario"/>
             <Button text="+ Cadastrar" onAction="#cadastrar"/>
+            <Button text="Limpar" onAction="#limpar"/>
         </HBox>
     </VBox>
 

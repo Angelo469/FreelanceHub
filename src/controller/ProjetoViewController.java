@@ -2,7 +2,9 @@ package controller;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
+import javafx.scene.input.KeyCode;
 import javafx.util.StringConverter;
+import model.Freelancer;
 import model.Projeto;
 
 import java.sql.SQLException;
@@ -15,13 +17,14 @@ public class ProjetoViewController {
     private static final DateTimeFormatter FORMATO_DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private final FreelancerController freelancerController = new FreelancerController();
     private final ProjetoController controller = new ProjetoController();
+    private Integer idEmEdicao = null;
 
     @FXML private TextField nomeField;
     @FXML private TextField clienteField;
     @FXML private DatePicker prazoField;
     @FXML private TextField valorField;
     @FXML private ComboBox<String> statusCombo;
-    @FXML private ComboBox<model.Freelancer> freelancerCombo;
+    @FXML private ComboBox<Freelancer> freelancerCombo;
     @FXML private TableView<Projeto> tabelaProjeto;
     @FXML private TableColumn<Projeto, String> colId;
     @FXML private TableColumn<Projeto, String> colNome;
@@ -35,17 +38,16 @@ public class ProjetoViewController {
         statusCombo.getItems().addAll("EM_ANDAMENTO", "CONCLUIDO", "ATRASADO");
         configurarDatePicker();
 
-        // Carregar freelancers no ComboBox
         try {
             freelancerCombo.getItems().setAll(freelancerController.listarTodos());
-            freelancerCombo.setConverter(new StringConverter<model.Freelancer>() {
+            freelancerCombo.setConverter(new StringConverter<>() {
                 @Override
-                public String toString(model.Freelancer freelancer) {
+                public String toString(Freelancer freelancer) {
                     return freelancer != null ? freelancer.getNome() : "";
                 }
 
                 @Override
-                public model.Freelancer fromString(String string) {
+                public Freelancer fromString(String string) {
                     return null;
                 }
             });
@@ -57,29 +59,32 @@ public class ProjetoViewController {
         carregarTabela();
 
         tabelaProjeto.getSelectionModel().selectedItemProperty().addListener((obs, old, novo) -> {
-
             if (novo != null) {
+                idEmEdicao = novo.getId();
                 nomeField.setText(novo.getNome());
                 clienteField.setText(novo.getCliente());
                 prazoField.setValue(novo.getPrazo());
                 valorField.setText(String.format("%.2f", novo.getValorDolar()));
                 statusCombo.setValue(novo.getStatus().name());
-               
-                // Preencher o ComboBox do freelancer
-                if (novo.getFreelancerId() != 0) { // Corrigido: Adicionado ')'
-                    freelancerCombo.getItems().stream() // Corrigido: 'steam()' para 'stream()'
+
+                if (novo.getFreelancerId() != 0) {
+                    freelancerCombo.getItems().stream()
                             .filter(f -> f.getId() == novo.getFreelancerId())
-                            .findFirst() // Corrigido: 'filterFirst()' para 'findFirst()'
+                            .findFirst()
                             .ifPresent(freelancerCombo::setValue);
                 } else {
-                    freelancerCombo.setValue(null); // Limpa a seleção se não houver freelancer
+                    freelancerCombo.setValue(null);
                 }
             }
+        });
+
+        tabelaProjeto.setOnKeyPressed(e -> {
+            if (e.getCode() == KeyCode.ESCAPE) limpar();
         });
     }
 
     private void configurarDatePicker() {
-        prazoField.setConverter(new StringConverter<LocalDate>() {
+        prazoField.setConverter(new StringConverter<>() {
             @Override
             public String toString(LocalDate date) {
                 return date != null ? FORMATO_DATA.format(date) : "";
@@ -87,9 +92,7 @@ public class ProjetoViewController {
 
             @Override
             public LocalDate fromString(String value) {
-                if (value == null || value.isBlank()) {
-                    return null;
-                }
+                if (value == null || value.isBlank()) return null;
                 try {
                     return LocalDate.parse(value.trim(), FORMATO_DATA);
                 } catch (DateTimeParseException e) {
@@ -101,22 +104,15 @@ public class ProjetoViewController {
     }
 
     private void configurarColunas() {
-        colId.setCellValueFactory(data ->
-                new javafx.beans.property.SimpleStringProperty(String.valueOf(data.getValue().getId())));
-        colNome.setCellValueFactory(data ->
-                new javafx.beans.property.SimpleStringProperty(data.getValue().getNome()));
-        colCliente.setCellValueFactory(data ->
-                new javafx.beans.property.SimpleStringProperty(data.getValue().getCliente()));
-        colPrazo.setCellValueFactory(data -> {
-            LocalDate prazo = data.getValue().getPrazo();
-            String texto = prazo != null ? FORMATO_DATA.format(prazo) : "";
-            return new javafx.beans.property.SimpleStringProperty(texto);
+        colId.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(String.valueOf(d.getValue().getId())));
+        colNome.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(d.getValue().getNome()));
+        colCliente.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(d.getValue().getCliente()));
+        colPrazo.setCellValueFactory(d -> {
+            LocalDate prazo = d.getValue().getPrazo();
+            return new javafx.beans.property.SimpleStringProperty(prazo != null ? FORMATO_DATA.format(prazo) : "");
         });
-        colValor.setCellValueFactory(data ->
-                new javafx.beans.property.SimpleStringProperty(
-                        String.format("US$ %.2f", data.getValue().getValorDolar())));
-        colStatus.setCellValueFactory(data ->
-                new javafx.beans.property.SimpleStringProperty(formatarStatus(data.getValue().getStatus())));
+        colValor.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(String.format("US$ %.2f", d.getValue().getValorDolar())));
+        colStatus.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(formatarStatus(d.getValue().getStatus())));
     }
 
     private String formatarStatus(Projeto.Status status) {
@@ -129,15 +125,15 @@ public class ProjetoViewController {
 
     @FXML
     public void cadastrar() {
-        if (!validarCampos()) {
+        if (idEmEdicao != null) {
+            mostrarAlerta("Em edicao", "Clique em Atualizar ou em Limpar para cadastrar um novo projeto.");
             return;
         }
+        if (!validarCampos()) return;
 
         try {
-            // Pega o freelancer selecionado no ComboBox
-            model.Freelancer freelancerSelecionado = freelancerCombo.getValue();
-            // Se nenhum freelancer for selecionado, usa 0 ou outro valor que indique "nenhum"
-            int freelancerId = (freelancerSelecionado != null) ? freelancerSelecionado.getId() : 0; 
+            Freelancer f = freelancerCombo.getValue();
+            int freelancerId = (f != null) ? f.getId() : 0;
 
             controller.cadastrar(
                     nomeField.getText().trim(),
@@ -145,11 +141,10 @@ public class ProjetoViewController {
                     prazoField.getValue(),
                     Double.parseDouble(valorField.getText().trim().replace(",", ".")),
                     Projeto.Status.valueOf(statusCombo.getValue()),
-                    freelancerId // Passa o ID do freelancer
+                    freelancerId
             );
-
             carregarTabela();
-            limparCampos();
+            limpar();
             mostrarSucesso("Projeto cadastrado com sucesso!");
         } catch (SQLException e) {
             mostrarAlerta("Erro no banco", "Nao foi possivel cadastrar: " + e.getMessage());
@@ -158,32 +153,27 @@ public class ProjetoViewController {
 
     @FXML
     public void atualizar() {
-        Projeto selecionado = tabelaProjeto.getSelectionModel().getSelectedItem();
-        if (selecionado == null) {
+        if (idEmEdicao == null) {
             mostrarAlerta("Nenhum projeto", "Selecione um projeto na tabela para atualizar.");
             return;
         }
-        if (!validarCampos()) {
-            return;
-        }
+        if (!validarCampos()) return;
 
         try {
-            // Pega o freelancer selecionado no ComboBox
-            model.Freelancer freelancerSelecionado = freelancerCombo.getValue();
-            // Se nenhum freelancer for selecionado, usa 0 ou outro valor que indique "nenhum"
-            int freelancerId = (freelancerSelecionado != null) ? freelancerSelecionado.getId() : 0; 
+            Freelancer f = freelancerCombo.getValue();
+            int freelancerId = (f != null) ? f.getId() : 0;
 
             controller.atualizar(new Projeto(
-                    selecionado.getId(),
+                    idEmEdicao,
                     nomeField.getText().trim(),
                     clienteField.getText().trim(),
                     prazoField.getValue(),
                     Double.parseDouble(valorField.getText().trim().replace(",", ".")),
                     Projeto.Status.valueOf(statusCombo.getValue()),
-                    freelancerId // Passa o ID do freelancer
+                    freelancerId
             ));
             carregarTabela();
-            limparCampos();
+            limpar();
             mostrarSucesso("Projeto atualizado com sucesso!");
         } catch (SQLException e) {
             mostrarAlerta("Erro no banco", "Nao foi possivel atualizar: " + e.getMessage());
@@ -192,43 +182,39 @@ public class ProjetoViewController {
 
     @FXML
     public void deletar() {
-        Projeto selecionado = tabelaProjeto.getSelectionModel().getSelectedItem();
-        if (selecionado == null) {
+        if (idEmEdicao == null) {
             mostrarAlerta("Nenhum projeto", "Selecione um projeto na tabela para deletar.");
             return;
         }
 
         try {
-            controller.deletar(selecionado.getId());
+            controller.deletar(idEmEdicao);
             carregarTabela();
-            limparCampos();
+            limpar();
             mostrarSucesso("Projeto deletado com sucesso!");
         } catch (SQLException e) {
             mostrarAlerta("Erro no banco", "Nao foi possivel deletar: " + e.getMessage());
         }
     }
 
-    private void carregarTabela() {
-        try {
-            tabelaProjeto.getItems().setAll(controller.listarTodos());
-        } catch (SQLException e) {
-            mostrarAlerta(
-                    "Erro de conexao",
-                    "Nao foi possivel conectar ao MySQL.\n\n"
-                            + "Verifique se o MySQL esta rodando e se o banco 'freelancehub' existe.\n\n"
-                            + "Detalhe: " + e.getMessage()
-            );
-        }
-    }
-
-    private void limparCampos() {
+    @FXML
+    public void limpar() {
+        idEmEdicao = null;
+        tabelaProjeto.getSelectionModel().clearSelection();
         nomeField.clear();
         clienteField.clear();
         prazoField.setValue(null);
         valorField.clear();
         statusCombo.setValue(null);
-        freelancerCombo.setValue(null); // Adicionado para limpar o ComboBox do freelancer
-        tabelaProjeto.getSelectionModel().clearSelection();
+        freelancerCombo.setValue(null);
+    }
+
+    private void carregarTabela() {
+        try {
+            tabelaProjeto.getItems().setAll(controller.listarTodos());
+        } catch (SQLException e) {
+            mostrarAlerta("Erro de conexao", "Nao foi possivel conectar ao MySQL.\n\nDetalhe: " + e.getMessage());
+        }
     }
 
     private boolean validarCampos() {
@@ -237,19 +223,18 @@ public class ProjetoViewController {
                 || prazoField.getValue() == null
                 || valorField.getText().trim().isEmpty()
                 || statusCombo.getValue() == null
-                || freelancerCombo.getValue() == null) { // Adicionada validação para o freelancer
-            mostrarAlerta("Campos vazios", "Preencha todos os campos, incluindo o prazo, o status e o freelancer responsável!");
+                || freelancerCombo.getValue() == null) {
+            mostrarAlerta("Campos vazios", "Preencha todos os campos, incluindo o prazo, o status e o freelancer responsavel!");
             return false;
         }
 
         try {
             Double.parseDouble(valorField.getText().trim().replace(",", "."));
+            return true;
         } catch (NumberFormatException e) {
             mostrarAlerta("Valor invalido", "Digite apenas numeros no valor (USD)!");
             return false;
         }
-
-        return true;
     }
 
     private void mostrarAlerta(String titulo, String mensagem) {
