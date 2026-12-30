@@ -1,169 +1,41 @@
-/* ===== ROOT / BACKGROUND ===== */
-.root {
-    -fx-background-color: #0F172A;
-    -fx-font-family: "Segoe UI", "Inter", Arial, sans-serif;
+.tela { -fx-background-color: transparent; -fx-padding: 30; -fx-spacing: 20; -fx-font-family: "Segoe UI"; }
+.label { -fx-text-fill: #eceaf0; }
+.titulo { -fx-font-size: 34px; -fx-font-weight: bold; -fx-text-fill: linear-gradient(to right, white, #b7a8e8); }
+.subtitulo { -fx-text-fill: #918d9a; }
+.painel, .table-view {
+    -fx-background-color: rgba(12,11,22,0.72); -fx-background-radius: 18;
+    -fx-border-color: rgba(255,255,255,0.12); -fx-border-radius: 18;
+    -fx-effect: dropshadow(gaussian, rgba(169,150,255,0.22), 36, 0, 0, 0);
 }
-
-/* ===== LABELS ===== */
-.label {
-    -fx-text-fill: #E2E8F0;
-    -fx-font-size: 13px;
-}
-
-/* ===== TEXT FIELDS ===== */
+.painel { -fx-padding: 18; }
+.table-view { -fx-padding: 8; }
 .text-field {
-    -fx-background-color: #1E293B;
-    -fx-text-fill: #F1F5F9;
-    -fx-prompt-text-fill: #64748B;
-    -fx-border-color: #334155;
-    -fx-border-width: 1;
-    -fx-border-radius: 6px;
-    -fx-background-radius: 6px;
-    -fx-padding: 10px 12px;
-    -fx-font-size: 13px;
+    -fx-background-color: rgba(255,255,255,0.05); -fx-text-fill: white;
+    -fx-prompt-text-fill: #77727f; -fx-padding: 11 16; -fx-background-radius: 30;
+    -fx-border-color: rgba(255,255,255,0.14); -fx-border-radius: 30;
 }
-
-.text-field:focused {
-    -fx-border-color: #0EA5E9;
-    -fx-border-width: 2;
-    -fx-effect: dropshadow(gaussian, #0EA5E933, 8, 0, 0, 0);
-}
-
-/* ===== DATE PICKER ===== */
-.date-picker {
-    -fx-background-color: #1E293B;
-    -fx-border-color: #334155;
-    -fx-border-radius: 6px;
-    -fx-background-radius: 6px;
-}
-
-.date-picker .text-field {
-    -fx-background-color: #1E293B;
-    -fx-text-fill: #F1F5F9;
-    -fx-prompt-text-fill: #64748B;
-    -fx-border-color: transparent;
-    -fx-background-radius: 6px;
-}
-
-.date-picker:focused {
-    -fx-border-color: #0EA5E9;
-}
-
-.date-picker-popup {
-    -fx-background-color: #1E293B;
-}
-
-/* ===== COMBO BOX ===== */
-.combo-box {
-    -fx-background-color: #1E293B;
-    -fx-border-color: #334155;
-    -fx-border-radius: 6px;
-    -fx-background-radius: 6px;
-}
-
-.combo-box .list-cell {
-    -fx-background-color: #1E293B;
-    -fx-text-fill: #F1F5F9;
-}
-
-.combo-box-popup .list-view {
-    -fx-background-color: #1E293B;
-    -fx-border-color: #334155;
-}
-
-.combo-box-popup .list-view .list-cell:hover {
-    -fx-background-color: #0EA5E933;
-}
-
-/* ===== BUTTONS ===== */
+.text-field:focused { -fx-border-color: #d9b8ff; }
 .button {
-    -fx-background-color: #0EA5E9;
-    -fx-text-fill: #FFFFFF;
-    -fx-font-weight: bold;
-    -fx-font-size: 13px;
-    -fx-background-radius: 6px;
-    -fx-padding: 10px 20px;
-    -fx-cursor: hand;
-    -fx-border-radius: 6px;
+    -fx-background-color: #eceaf0; -fx-text-fill: black; -fx-font-weight: bold;
+    -fx-background-radius: 30; -fx-padding: 10 24; -fx-cursor: hand;
 }
-
-.button:hover {
-    -fx-background-color: #0284C7;
+.button:hover { -fx-effect: dropshadow(gaussian, #a996ff, 24, 0.3, 0, 0); }
+.button.secundario { -fx-background-color: rgba(255,255,255,0.09); -fx-text-fill: #eceaf0; }
+.button.perigo { -fx-background-color: transparent; -fx-text-fill: #ff8a9a; }
+.table-view .column-header-background, .table-view .column-header,
+.table-view .filler { -fx-background-color: transparent; }
+.table-view .column-header { -fx-size: 40; }
+.table-view .column-header .label { -fx-text-fill: #a996ff; }
+.table-row-cell { -fx-background-color: transparent; -fx-cell-size: 44; }
+.table-row-cell:hover { -fx-background-color: rgba(255,255,255,0.07); }
+.table-row-cell:selected { -fx-background-color: rgba(169,150,255,0.35); }
+.table-cell { -fx-text-fill: white; -fx-alignment: center; }
+.combo-box, .date-picker, .combo-box-popup .list-view { -fx-background-color: #15131f; }
+.combo-box .list-cell, .combo-box-popup .list-cell { -fx-background-color: #15131f; -fx-text-fill: white; }.date-picker .text-field { -fx-background-radius: 30 0 0 30; }
+.date-picker .arrow-button, .combo-box { -fx-background-color: #1b1928; -fx-background-radius: 30; }
+.combo-box { -fx-border-color: rgba(255,255,255,0.14); -fx-border-radius: 30; -fx-padding: 4 8; }
+.date-picker-popup, .date-picker-popup .month-year-pane,
+.date-picker-popup .day-name-cell, .date-picker-popup .date-cell {
+    -fx-background-color: #15131f; -fx-text-fill: #eceaf0;
 }
-
-.button:pressed {
-    -fx-background-color: #0369A1;
-}
-
-/* ===== TABLE VIEW ===== */
-.table-view {
-    -fx-background-color: #1E293B;
-    -fx-border-color: #334155;
-    -fx-border-radius: 6px;
-    -fx-background-radius: 6px;
-    -fx-padding: 0;
-}
-
-.table-view .column-header-background {
-    -fx-background-color: #1E293B;
-    -fx-padding: 0;
-}
-
-.table-view .column-header {
-    -fx-background-color: transparent;
-    -fx-size: 40px;
-}
-
-.table-view .column-header .label {
-    -fx-text-fill: #94A3B8;
-    -fx-font-weight: bold;
-    -fx-font-size: 12px;
-}
-
-.table-row-cell {
-    -fx-background-color: #1E293B;
-    -fx-table-cell-border-color: #334155;
-    -fx-border-width: 0 0 1 0;
-}
-
-.table-row-cell:odd {
-    -fx-background-color: #0F172A;
-}
-
-.table-row-cell:selected {
-    -fx-background-color: #0EA5E933;
-}
-
-.table-row-cell .table-cell {
-    -fx-text-fill: #E2E8F0;
-    -fx-font-size: 13px;
-    -fx-padding: 15px 12px;
-    -fx-alignment: CENTER;
-}
-
-.table-view .column-header .label {
-    -fx-text-fill: #94A3B8;
-    -fx-font-weight: bold;
-    -fx-font-size: 12px;
-    -fx-alignment: CENTER;
-}
-
-.table-view .placeholder .label {
-    -fx-text-fill: #64748B;
-}
-
-/* ===== SCROLLBAR ===== */
-.table-view .scroll-bar:horizontal,
-.table-view .scroll-bar:vertical {
-    -fx-background-color: #1E293B;
-}
-
-.table-view .scroll-bar:horizontal .thumb,
-.table-view .scroll-bar:vertical .thumb {
-    -fx-background-color: #334155;
-    -fx-background-radius: 4px;
-}
-
-.table-view .corner {
-    -fx-background-color: #1E293B;
-}
+.date-picker-popup .date-cell:hover, .date-picker-popup .date-cell:selected { -fx-background-color: #6a5cff; }

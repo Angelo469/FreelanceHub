@@ -43,7 +43,9 @@ public class LoginViewController {
                     FXMLLoader loader = new FXMLLoader(getClass().getResource("../view/FreelancerView.fxml"));
                     Parent root = loader.load();
                     Stage stage = (Stage) loginButton.getScene().getWindow();
-                    stage.setScene(new Scene(root, 900, 700)); // Aumentei a altura para 700
+                    Scene scene = new Scene(root, 900, 700);
+                    Espaco.aplicar(scene);
+                    stage.setScene(scene); // Aumentei a altura para 700
                     stage.show();
                 } catch (IOException e) {
                     e.printStackTrace();

@@ -141,7 +141,9 @@ public class FreelancerViewController {
         javafx.scene.Parent root = loader.load();
         javafx.stage.Stage stage = new javafx.stage.Stage();
         stage.setTitle("Gerenciar Projetos");
-        stage.setScene(new javafx.scene.Scene(root, 1200, 700));
+        javafx.scene.Scene scene = new javafx.scene.Scene(root, 1100, 700);
+        Espaco.aplicar(scene);
+        stage.setScene(scene);
         stage.setOnCloseRequest(e -> carregarTabela());
         stage.show();
     }
